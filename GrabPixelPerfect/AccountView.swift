@@ -124,8 +124,14 @@ struct UserProfile {
 
 private struct AccountContent: View {
     @Environment(LanguageStore.self) private var lang
+    @Environment(AuthStore.self) private var auth
 
-    private let user = UserProfile.sample
+    private var user: UserProfile {
+        if let u = auth.currentUser {
+            return UserProfile(name: u.name, email: UserProfile.sample.email, phone: u.phone)
+        }
+        return UserProfile.sample
+    }
 
     private let accentGreen = Color(red: 0.345, green: 0.898, blue: 0.0)
     private let darkGreen = Color(red: 0.086, green: 0.345, blue: 0.0)
@@ -561,8 +567,10 @@ private struct SettingsScreen: View {
         .menuOrder(.fixed)
     }
 
+    @Environment(AuthStore.self) private var auth
+
     private var signOutButton: some View {
-        Button { } label: {
+        Button { auth.signOut() } label: {
             HStack(spacing: 10) {
                 Image(systemName: "rectangle.portrait.and.arrow.right")
                     .font(.system(size: 15, weight: .semibold))
@@ -2995,4 +3003,7 @@ private struct FlexibleStack: Layout {
 
 #Preview {
     AccountView()
+        .environment(LanguageStore())
+        .environment(AuthStore())
+        .environment(AddressStore())
 }

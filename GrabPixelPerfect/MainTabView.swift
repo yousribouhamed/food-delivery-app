@@ -1,9 +1,10 @@
 import SwiftUI
 
 struct MainTabView: View {
+    @Environment(LanguageStore.self) private var lang
+
     @State private var cart = CartStore()
     @State private var tracking = OrderTrackingStore()
-    @State private var lang = LanguageStore()
     @State private var addresses = AddressStore()
 
     var body: some View {
@@ -34,7 +35,6 @@ struct MainTabView: View {
         .tint(Color(red: 0.13, green: 0.58, blue: 0.32))
         .environment(cart)
         .environment(tracking)
-        .environment(lang)
         .environment(addresses)
         .environment(\.layoutDirection, lang.current.layoutDirection)
         .environment(\.locale, lang.current.locale)
@@ -69,4 +69,5 @@ private struct ComingSoonTab: View {
 
 #Preview {
     MainTabView()
+        .environment(LanguageStore())
 }

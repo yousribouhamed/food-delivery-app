@@ -22,6 +22,7 @@
 		A1B2C3D4E5F600000000000D /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000001D /* AccountView.swift */; };
 		A1B2C3D4E5F600000000000E /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000001E /* Localization.swift */; };
 		A1B2C3D4E5F600000000000F /* PushNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000001F /* PushNotifications.swift */; };
+		A1B2C3D4E5F6000000000070 /* AuthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000071 /* AuthView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -41,6 +42,7 @@
 		A1B2C3D4E5F600000000001D /* AccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountView.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F600000000001E /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F600000000001F /* PushNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushNotifications.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000071 /* AuthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -76,6 +78,7 @@
 				A1B2C3D4E5F600000000001D /* AccountView.swift */,
 				A1B2C3D4E5F600000000001E /* Localization.swift */,
 				A1B2C3D4E5F600000000001F /* PushNotifications.swift */,
+				A1B2C3D4E5F6000000000071 /* AuthView.swift */,
 				A1B2C3D4E5F6000000000013 /* Assets.xcassets */,
 				A1B2C3D4E5F6000000000015 /* ThmanyahSans-Regular.otf */,
 				A1B2C3D4E5F6000000000016 /* ThmanyahSans-Medium.otf */,
@@ -175,6 +178,7 @@
 				A1B2C3D4E5F600000000000D /* AccountView.swift in Sources */,
 				A1B2C3D4E5F600000000000E /* Localization.swift in Sources */,
 				A1B2C3D4E5F600000000000F /* PushNotifications.swift in Sources */,
+				A1B2C3D4E5F6000000000070 /* AuthView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

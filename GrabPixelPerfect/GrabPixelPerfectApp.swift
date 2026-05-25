@@ -4,6 +4,9 @@ import UserNotifications
 
 @main
 struct GrabPixelPerfectApp: App {
+    @State private var auth = AuthStore()
+    @State private var lang = LanguageStore()
+
     init() {
         AppFont.registerAll()
         UNUserNotificationCenter.current().delegate = PushDelegate.shared
@@ -11,11 +14,24 @@ struct GrabPixelPerfectApp: App {
 
     var body: some Scene {
         WindowGroup {
-            MainTabView()
-                .preferredColorScheme(.light)
-                .task {
-                    PushNotifications.requestAuthorization()
+            Group {
+                if auth.isAuthenticated {
+                    MainTabView()
+                        .transition(.opacity)
+                } else {
+                    AuthFlowView()
+                        .transition(.opacity)
                 }
+            }
+            .environment(auth)
+            .environment(lang)
+            .environment(\.layoutDirection, lang.current.layoutDirection)
+            .environment(\.locale, lang.current.locale)
+            .animation(.easeInOut(duration: 0.35), value: auth.isAuthenticated)
+            .preferredColorScheme(.light)
+            .task {
+                PushNotifications.requestAuthorization()
+            }
         }
     }
 }
