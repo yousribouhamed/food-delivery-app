@@ -1,0 +1,23 @@
+.DS_Store
+.vscode/
+
+# Xcode local state and build output
+.derivedData/
+.derivedData-device/
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Logs
+*.log
+firebase-debug.log
+
+# Local captures/debug images
+screenshot_*.png
+simulator_screenshot*.png
+crop-check.png

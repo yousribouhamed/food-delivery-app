@@ -1,0 +1,306 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A1B2C3D4E5F6000000000001 /* GrabPixelPerfectApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000011 /* GrabPixelPerfectApp.swift */; };
+		A1B2C3D4E5F6000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000012 /* ContentView.swift */; };
+		A1B2C3D4E5F6000000000003 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000013 /* Assets.xcassets */; };
+		A1B2C3D4E5F6000000000004 /* RestaurantDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000014 /* RestaurantDetailView.swift */; };
+		A1B2C3D4E5F6000000000005 /* ThmanyahSans-Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000015 /* ThmanyahSans-Regular.otf */; };
+		A1B2C3D4E5F6000000000006 /* ThmanyahSans-Medium.otf in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000016 /* ThmanyahSans-Medium.otf */; };
+		A1B2C3D4E5F6000000000007 /* ThmanyahSans-Bold.otf in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000017 /* ThmanyahSans-Bold.otf */; };
+		A1B2C3D4E5F6000000000008 /* LocationPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000018 /* LocationPickerView.swift */; };
+		A1B2C3D4E5F6000000000009 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6000000000019 /* MainTabView.swift */; };
+		A1B2C3D4E5F600000000000A /* CartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000001A /* CartView.swift */; };
+		A1B2C3D4E5F600000000000B /* CheckoutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000001B /* CheckoutView.swift */; };
+		A1B2C3D4E5F600000000000C /* OrderTrackingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000001C /* OrderTrackingView.swift */; };
+		A1B2C3D4E5F600000000000D /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000001D /* AccountView.swift */; };
+		A1B2C3D4E5F600000000000E /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000001E /* Localization.swift */; };
+		A1B2C3D4E5F600000000000F /* PushNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F600000000001F /* PushNotifications.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A1B2C3D4E5F6000000000010 /* GrabPixelPerfect.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GrabPixelPerfect.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1B2C3D4E5F6000000000011 /* GrabPixelPerfectApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrabPixelPerfectApp.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000012 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000013 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000014 /* RestaurantDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestaurantDetailView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000015 /* ThmanyahSans-Regular.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Fonts/ThmanyahSans-Regular.otf"; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000016 /* ThmanyahSans-Medium.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Fonts/ThmanyahSans-Medium.otf"; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000017 /* ThmanyahSans-Bold.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Fonts/ThmanyahSans-Bold.otf"; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000018 /* LocationPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationPickerView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6000000000019 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000001A /* CartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000001B /* CheckoutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckoutView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000001C /* OrderTrackingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrderTrackingView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000001D /* AccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountView.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000001E /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F600000000001F /* PushNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushNotifications.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A1B2C3D4E5F6000000000020 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A1B2C3D4E5F6000000000030 = {
+			isa = PBXGroup;
+			children = (
+				A1B2C3D4E5F6000000000031 /* GrabPixelPerfect */,
+				A1B2C3D4E5F6000000000032 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A1B2C3D4E5F6000000000031 /* GrabPixelPerfect */ = {
+			isa = PBXGroup;
+			children = (
+				A1B2C3D4E5F6000000000011 /* GrabPixelPerfectApp.swift */,
+				A1B2C3D4E5F6000000000012 /* ContentView.swift */,
+				A1B2C3D4E5F6000000000014 /* RestaurantDetailView.swift */,
+				A1B2C3D4E5F6000000000018 /* LocationPickerView.swift */,
+				A1B2C3D4E5F6000000000019 /* MainTabView.swift */,
+				A1B2C3D4E5F600000000001A /* CartView.swift */,
+				A1B2C3D4E5F600000000001B /* CheckoutView.swift */,
+				A1B2C3D4E5F600000000001C /* OrderTrackingView.swift */,
+				A1B2C3D4E5F600000000001D /* AccountView.swift */,
+				A1B2C3D4E5F600000000001E /* Localization.swift */,
+				A1B2C3D4E5F600000000001F /* PushNotifications.swift */,
+				A1B2C3D4E5F6000000000013 /* Assets.xcassets */,
+				A1B2C3D4E5F6000000000015 /* ThmanyahSans-Regular.otf */,
+				A1B2C3D4E5F6000000000016 /* ThmanyahSans-Medium.otf */,
+				A1B2C3D4E5F6000000000017 /* ThmanyahSans-Bold.otf */,
+			);
+			path = GrabPixelPerfect;
+			sourceTree = "<group>";
+		};
+		A1B2C3D4E5F6000000000032 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A1B2C3D4E5F6000000000010 /* GrabPixelPerfect.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A1B2C3D4E5F6000000000040 /* GrabPixelPerfect */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1B2C3D4E5F6000000000052 /* Build configuration list for PBXNativeTarget "GrabPixelPerfect" */;
+			buildPhases = (
+				A1B2C3D4E5F6000000000021 /* Sources */,
+				A1B2C3D4E5F6000000000020 /* Frameworks */,
+				A1B2C3D4E5F6000000000022 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GrabPixelPerfect;
+			productName = GrabPixelPerfect;
+			productReference = A1B2C3D4E5F6000000000010 /* GrabPixelPerfect.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A1B2C3D4E5F6000000000041 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2620;
+				LastUpgradeCheck = 2620;
+				TargetAttributes = {
+					A1B2C3D4E5F6000000000040 = {
+						CreatedOnToolsVersion = 26.2;
+					};
+				};
+			};
+			buildConfigurationList = A1B2C3D4E5F6000000000051 /* Build configuration list for PBXProject "GrabPixelPerfect" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A1B2C3D4E5F6000000000030;
+			productRefGroup = A1B2C3D4E5F6000000000032 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A1B2C3D4E5F6000000000040 /* GrabPixelPerfect */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A1B2C3D4E5F6000000000022 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1B2C3D4E5F6000000000003 /* Assets.xcassets in Resources */,
+				A1B2C3D4E5F6000000000005 /* ThmanyahSans-Regular.otf in Resources */,
+				A1B2C3D4E5F6000000000006 /* ThmanyahSans-Medium.otf in Resources */,
+				A1B2C3D4E5F6000000000007 /* ThmanyahSans-Bold.otf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A1B2C3D4E5F6000000000021 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1B2C3D4E5F6000000000001 /* GrabPixelPerfectApp.swift in Sources */,
+				A1B2C3D4E5F6000000000002 /* ContentView.swift in Sources */,
+				A1B2C3D4E5F6000000000004 /* RestaurantDetailView.swift in Sources */,
+				A1B2C3D4E5F6000000000008 /* LocationPickerView.swift in Sources */,
+				A1B2C3D4E5F6000000000009 /* MainTabView.swift in Sources */,
+				A1B2C3D4E5F600000000000A /* CartView.swift in Sources */,
+				A1B2C3D4E5F600000000000B /* CheckoutView.swift in Sources */,
+				A1B2C3D4E5F600000000000C /* OrderTrackingView.swift in Sources */,
+				A1B2C3D4E5F600000000000D /* AccountView.swift in Sources */,
+				A1B2C3D4E5F600000000000E /* Localization.swift in Sources */,
+				A1B2C3D4E5F600000000000F /* PushNotifications.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A1B2C3D4E5F6000000000060 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		A1B2C3D4E5F6000000000061 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		A1B2C3D4E5F6000000000062 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2J36KMHNM9;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Grab;
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Grab uses your location to suggest delivery addresses near you.";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.codex.grabmogi;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A1B2C3D4E5F6000000000063 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2J36KMHNM9;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Grab;
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Grab uses your location to suggest delivery addresses near you.";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.codex.grabmogi;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A1B2C3D4E5F6000000000051 /* Build configuration list for PBXProject "GrabPixelPerfect" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1B2C3D4E5F6000000000060 /* Debug */,
+				A1B2C3D4E5F6000000000061 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A1B2C3D4E5F6000000000052 /* Build configuration list for PBXNativeTarget "GrabPixelPerfect" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1B2C3D4E5F6000000000062 /* Debug */,
+				A1B2C3D4E5F6000000000063 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A1B2C3D4E5F6000000000041 /* Project object */;
+}
