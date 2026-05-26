@@ -1964,7 +1964,7 @@ private struct AddressesScreen: View {
     }
 }
 
-// MARK: - Add new address screen (live map)
+// MARK: - Add new address screen (full-screen map + liquid-glass bottom sheet)
 
 private struct AddAddressScreen: View {
     @Environment(LanguageStore.self) private var lang
@@ -1972,6 +1972,7 @@ private struct AddAddressScreen: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var locationManager = LocationProbe()
+    @State private var completer = AddressSearchCompleter()
     @State private var camera: MapCameraPosition = .region(
         MKCoordinateRegion(
             center: CLLocationCoordinate2D(latitude: 6.3175, longitude: 99.7350),
@@ -1979,28 +1980,76 @@ private struct AddAddressScreen: View {
         )
     )
     @State private var pinnedCoordinate = CLLocationCoordinate2D(latitude: 6.3175, longitude: 99.7350)
-    @State private var addressTitle = ""
-    @State private var addressSubtitle = ""
+    @State private var placeTitle = ""
+    @State private var placeSubtitle = ""
+    @State private var buildingName = ""
+    @State private var street = ""
+    @State private var floor = ""
     @State private var label: SavedAddressEntry.Label = .home
     @State private var isLocating = false
+    @State private var isSearching = false
+    @State private var searchQuery = ""
     @State private var lookupTask: Task<Void, Never>?
+    @State private var resolveTask: Task<Void, Never>?
+    /// When set, we ignore the next `onMapCameraChange` so the address
+    /// fields we just populated from a search result don't get overwritten
+    /// by Apple's reverse-geocoder once the recenter animation lands.
+    @State private var suppressNextCameraReverse = false
+    @FocusState private var searchFocused: Bool
 
     private let accentGreen = Color(red: 0.345, green: 0.898, blue: 0.0)
     private let darkGreen = Color(red: 0.086, green: 0.345, blue: 0.0)
     private let surfaceTint = Color(red: 0.945, green: 0.992, blue: 0.92)
 
+    private let compactSheetHeight: CGFloat = 440
+
+    private var canSave: Bool {
+        !placeTitle.isEmpty && !buildingName.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
     var body: some View {
-        VStack(spacing: 0) {
-            mapBlock
-            formBlock
+        GeometryReader { proxy in
+            let topSafe = proxy.safeAreaInsets.top
+            let bottomSafe = proxy.safeAreaInsets.bottom
+            let sheetHeight: CGFloat = isSearching
+                ? proxy.size.height - topSafe - 8
+                : compactSheetHeight + bottomSafe
+
+            mapLayer
+                .overlay(alignment: .topLeading) {
+                    if !isSearching {
+                        floatingBackButton
+                            .padding(.leading, 16)
+                            .padding(.top, topSafe + 8)
+                            .transition(.opacity)
+                    }
+                }
+                .overlay(alignment: .center) {
+                    if !isSearching {
+                        centerPin
+                            // Push the pin into the centre of the visible
+                            // map slice (above the sheet).
+                            .offset(y: -(sheetHeight / 2) + topSafe / 2)
+                            .allowsHitTesting(false)
+                            .transition(.opacity)
+                    }
+                }
+                .overlay(alignment: .bottomTrailing) {
+                    if !isSearching {
+                        currentLocationFAB
+                            .padding(.trailing, 16)
+                            .padding(.bottom, sheetHeight + 12)
+                            .transition(.move(edge: .trailing).combined(with: .opacity))
+                    }
+                }
+                .overlay(alignment: .bottom) {
+                    bottomSheet(height: sheetHeight, bottomInset: bottomSafe)
+                }
+                .animation(.spring(response: 0.42, dampingFraction: 0.85), value: isSearching)
         }
-        .background(Color(white: 0.965))
-        .navigationTitle(lang.tr("إضافة عنوان", "Add address"))
-        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .navigationBar)
         .toolbar(.hidden, for: .tabBar)
-        .onAppear {
-            reverseLookup(pinnedCoordinate)
-        }
+        .onAppear { reverseLookup(pinnedCoordinate) }
         .onChange(of: locationManager.coordinate?.latitude) { _, _ in
             guard let coord = locationManager.coordinate else { return }
             isLocating = false
@@ -2008,151 +2057,532 @@ private struct AddAddressScreen: View {
         }
     }
 
-    // MARK: Map
+    // MARK: Map layer
 
-    private var mapBlock: some View {
-        ZStack(alignment: .center) {
-            Map(position: $camera, interactionModes: [.pan, .zoom])
-                .mapStyle(.standard(elevation: .realistic))
-                .onMapCameraChange(frequency: .onEnd) { ctx in
-                    pinnedCoordinate = ctx.camera.centerCoordinate
+    /// Full-bleed map. We use a fixed centre pin so users align the map
+    /// under it — the Uber / Bolt pattern. Camera changes drive the
+    /// reverse-geocode that fills the place fields in the sheet.
+    private var mapLayer: some View {
+        Map(position: $camera, interactionModes: isSearching ? [] : [.pan, .zoom])
+            .mapStyle(.standard(elevation: .realistic))
+            .onMapCameraChange(frequency: .onEnd) { ctx in
+                guard !isSearching else { return }
+                pinnedCoordinate = ctx.camera.centerCoordinate
+                if suppressNextCameraReverse {
+                    suppressNextCameraReverse = false
+                } else {
                     reverseLookup(pinnedCoordinate)
                 }
-
-            // Center pin overlay (the user moves the map under the pin).
-            VStack(spacing: 4) {
-                Image(systemName: "mappin")
-                    .font(.system(size: 32, weight: .black))
-                    .foregroundStyle(darkGreen)
-                    .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
-                Circle()
-                    .fill(darkGreen.opacity(0.25))
-                    .frame(width: 12, height: 6)
-                    .offset(y: -2)
             }
-            .offset(y: -16)
-            .allowsHitTesting(false)
-
-            // Floating "use current location" button.
-            VStack {
-                Spacer()
-                Button(action: requestCurrentLocation) {
-                    HStack(spacing: 8) {
-                        if isLocating {
-                            ProgressView()
-                                .tint(darkGreen)
-                                .scaleEffect(0.85)
-                        } else {
-                            Image(systemName: "location.fill")
-                                .font(.system(size: 14, weight: .heavy))
-                        }
-                        Text(lang.tr("استخدم موقعي الحالي", "Use current location"))
-                            .font(.thmanyah(size: 14, weight: .heavy))
-                    }
-                    .foregroundStyle(darkGreen)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
-                }
-                .glassEffect(.regular.tint(.white).interactive(), in: .capsule)
-                .padding(.bottom, 12)
-            }
-        }
-        .frame(height: 320)
-        .clipShape(RoundedRectangle(cornerRadius: 0))
+            .ignoresSafeArea()
+            .blur(radius: isSearching ? 4 : 0)
+            .opacity(isSearching ? 0.65 : 1)
     }
 
-    // MARK: Form
+    private var centerPin: some View {
+        VStack(spacing: 0) {
+            Image(systemName: "mappin")
+                .font(.system(size: 36, weight: .black))
+                .foregroundStyle(darkGreen)
+                .shadow(color: .black.opacity(0.3), radius: 5, y: 3)
+            Ellipse()
+                .fill(darkGreen.opacity(0.28))
+                .frame(width: 18, height: 6)
+                .blur(radius: 1)
+                .offset(y: -2)
+        }
+    }
 
-    private var formBlock: some View {
+    private var floatingBackButton: some View {
+        Button { dismiss() } label: {
+            Image(systemName: lang.backChevron)
+                .font(.system(size: 16, weight: .heavy))
+                .foregroundStyle(.black)
+                .frame(width: 42, height: 42)
+        }
+        .glassEffect(.regular.tint(.white.opacity(0.7)).interactive(), in: .circle)
+        .buttonStyle(.plain)
+    }
+
+    private var currentLocationFAB: some View {
+        Button(action: requestCurrentLocation) {
+            Group {
+                if isLocating {
+                    ProgressView().tint(darkGreen).scaleEffect(0.85)
+                } else {
+                    Image(systemName: "location.fill")
+                        .font(.system(size: 16, weight: .heavy))
+                        .foregroundStyle(darkGreen)
+                }
+            }
+            .frame(width: 48, height: 48)
+        }
+        .glassEffect(.regular.tint(.white.opacity(0.85)).interactive(), in: .circle)
+        .buttonStyle(.plain)
+    }
+
+    // MARK: Bottom sheet
+
+    private func bottomSheet(height: CGFloat, bottomInset: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            handleBar
+
+            if isSearching {
+                searchModeContent
+                    .transition(.opacity)
+            } else {
+                formModeContent(bottomInset: bottomInset)
+                    .transition(.opacity)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: height)
+        .background {
+            UnevenRoundedRectangle(
+                topLeadingRadius: 28,
+                bottomLeadingRadius: 0,
+                bottomTrailingRadius: 0,
+                topTrailingRadius: 28,
+                style: .continuous
+            )
+            .fill(.ultraThinMaterial)
+            .overlay {
+                UnevenRoundedRectangle(
+                    topLeadingRadius: 28,
+                    bottomLeadingRadius: 0,
+                    bottomTrailingRadius: 0,
+                    topTrailingRadius: 28,
+                    style: .continuous
+                )
+                .fill(Color.white.opacity(0.55))
+            }
+        }
+        .overlay(alignment: .top) {
+            UnevenRoundedRectangle(
+                topLeadingRadius: 28,
+                bottomLeadingRadius: 0,
+                bottomTrailingRadius: 0,
+                topTrailingRadius: 28,
+                style: .continuous
+            )
+            .stroke(Color.white.opacity(0.6), lineWidth: 0.5)
+        }
+        .shadow(color: .black.opacity(0.14), radius: 18, y: -2)
+    }
+
+    private var handleBar: some View {
+        Capsule()
+            .fill(Color.black.opacity(0.18))
+            .frame(width: 42, height: 5)
+            .padding(.top, 10)
+            .padding(.bottom, 4)
+    }
+
+    // MARK: Form mode (compact)
+
+    private func formModeContent(bottomInset: CGFloat) -> some View {
         ScrollView(.vertical, showsIndicators: false) {
             VStack(alignment: .leading, spacing: 14) {
-                addressField
-
+                searchTrigger
+                fieldsGroup
                 labelPicker
-
-                Button(action: save) {
-                    Text(lang.tr("حفظ العنوان", "Save address"))
-                        .font(.thmanyah(size: 16, weight: .heavy))
-                        .foregroundStyle(darkGreen)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 54)
-                        .background(accentGreen, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                }
-                .buttonStyle(.plain)
-                .disabled(addressTitle.isEmpty)
-                .opacity(addressTitle.isEmpty ? 0.5 : 1)
+                saveButton
             }
-            .padding(16)
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .padding(.bottom, bottomInset + 16)
+        }
+        .scrollDismissesKeyboard(.interactively)
+    }
+
+    private var searchTrigger: some View {
+        Button {
+            withAnimation(.spring(response: 0.42, dampingFraction: 0.85)) {
+                isSearching = true
+            }
+            // Let the sheet animate up before we focus, otherwise the
+            // keyboard jumps in awkwardly during the transition.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+                searchFocused = true
+            }
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "mappin.and.ellipse")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(darkGreen)
+                    .frame(width: 38, height: 38)
+                    .background(surfaceTint, in: Circle())
+
+                VStack(alignment: .leading, spacing: 2) {
+                    if placeTitle.isEmpty {
+                        Text(lang.tr("ابحث عن موقع", "Search for a location"))
+                            .font(.thmanyah(size: 15, weight: .heavy))
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text(placeTitle)
+                            .font(.thmanyah(size: 15, weight: .heavy))
+                            .foregroundStyle(.black)
+                            .lineLimit(1)
+                        if !placeSubtitle.isEmpty {
+                            Text(placeSubtitle)
+                                .font(.thmanyah(size: 12))
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
+                    }
+                }
+
+                Spacer(minLength: 0)
+
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 15, weight: .heavy))
+                    .foregroundStyle(darkGreen)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(.white.opacity(0.9), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(Color.black.opacity(0.06), lineWidth: 1)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var fieldsGroup: some View {
+        VStack(spacing: 10) {
+            inlineField(
+                title: lang.tr("اسم المبنى", "Building name"),
+                icon: "building.2.fill",
+                placeholder: lang.tr("مثل: فيلا الرياض", "e.g. Riyadh Villa"),
+                text: $buildingName
+            )
+            inlineField(
+                title: lang.tr("الشارع", "Street"),
+                icon: "road.lanes",
+                placeholder: lang.tr("مثل: شارع الأمل", "e.g. Hope Street"),
+                text: $street
+            )
+            inlineField(
+                title: lang.tr("الطابق", "Floor"),
+                icon: "stairs",
+                placeholder: lang.tr("مثل: 3", "e.g. 3"),
+                text: $floor,
+                keyboard: .numberPad
+            )
         }
     }
 
-    private var addressField: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(lang.tr("العنوان الكامل", "Full address"))
-                .font(.thmanyah(size: 12, weight: .semibold))
-                .foregroundStyle(.secondary)
+    private func inlineField(title: String,
+                             icon: String,
+                             placeholder: String,
+                             text: Binding<String>,
+                             keyboard: UIKeyboardType = .default) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(darkGreen)
+                .frame(width: 36, height: 36)
+                .background(surfaceTint, in: Circle())
 
-            VStack(alignment: .leading, spacing: 6) {
-                TextField(lang.tr("اسم المكان", "Place name"), text: $addressTitle)
-                    .font(.thmanyah(size: 16, weight: .heavy))
-                    .foregroundStyle(.black)
-                Divider().overlay(Color.black.opacity(0.06))
-                TextField(lang.tr("الشارع، الحي، المدينة", "Street, neighborhood, city"), text: $addressSubtitle, axis: .vertical)
-                    .font(.thmanyah(size: 14))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                    .font(.thmanyah(size: 11, weight: .heavy))
                     .foregroundStyle(.secondary)
-                    .lineLimit(2)
+                TextField(placeholder, text: text)
+                    .keyboardType(keyboard)
+                    .font(.thmanyah(size: 15, weight: .heavy))
+                    .foregroundStyle(.black)
             }
-            .padding(14)
-            .background(.white, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .shadow(color: .black.opacity(0.04), radius: 4, y: 2)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .background(.white.opacity(0.9), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .stroke(Color.black.opacity(0.06), lineWidth: 1)
         }
     }
 
     private var labelPicker: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(lang.tr("تسمية العنوان", "Label"))
-                .font(.thmanyah(size: 12, weight: .semibold))
-                .foregroundStyle(.secondary)
-
-            HStack(spacing: 8) {
-                ForEach(SavedAddressEntry.Label.allCases, id: \.self) { option in
-                    let isSelected = label == option
-                    Button {
-                        withAnimation(.easeInOut(duration: 0.15)) { label = option }
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: option.iconName)
-                                .font(.system(size: 13, weight: .semibold))
-                            Text(option.displayName(lang))
-                                .font(.thmanyah(size: 14, weight: .heavy))
-                        }
-                        .foregroundStyle(isSelected ? darkGreen : .black)
-                        .padding(.horizontal, 14)
-                        .frame(height: 42)
-                        .frame(maxWidth: .infinity)
-                        .background(
-                            isSelected ? accentGreen : Color(white: 0.97),
-                            in: RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        )
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .stroke(isSelected ? darkGreen : Color.clear, lineWidth: 1)
-                        }
+        HStack(spacing: 8) {
+            ForEach(SavedAddressEntry.Label.allCases, id: \.self) { option in
+                let isSelected = label == option
+                Button {
+                    withAnimation(.easeInOut(duration: 0.15)) { label = option }
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: option.iconName)
+                            .font(.system(size: 12, weight: .semibold))
+                        Text(option.displayName(lang))
+                            .font(.thmanyah(size: 13, weight: .heavy))
                     }
-                    .buttonStyle(.plain)
+                    .foregroundStyle(isSelected ? darkGreen : .black)
+                    .padding(.horizontal, 12)
+                    .frame(height: 40)
+                    .frame(maxWidth: .infinity)
+                    .background(
+                        isSelected ? accentGreen : Color.white.opacity(0.9),
+                        in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    )
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .stroke(isSelected ? darkGreen : Color.black.opacity(0.06), lineWidth: 1)
+                    }
                 }
+                .buttonStyle(.plain)
             }
         }
     }
 
+    private var saveButton: some View {
+        Button(action: save) {
+            Text(lang.tr("حفظ العنوان", "Save address"))
+                .font(.thmanyah(size: 16, weight: .heavy))
+                .foregroundStyle(canSave ? darkGreen : Color(white: 0.5))
+                .frame(maxWidth: .infinity)
+                .frame(height: 52)
+                .background(canSave ? accentGreen : Color(white: 0.88),
+                            in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .disabled(!canSave)
+    }
+
+    // MARK: Search mode (expanded)
+
+    private var searchModeContent: some View {
+        VStack(spacing: 12) {
+            liquidSearchBar
+                .padding(.horizontal, 16)
+                .padding(.top, 6)
+
+            useCurrentLocationRow
+                .padding(.horizontal, 16)
+
+            Divider()
+                .overlay(Color.black.opacity(0.06))
+                .padding(.horizontal, 16)
+
+            suggestionsList
+        }
+    }
+
+    private var liquidSearchBar: some View {
+        HStack(spacing: 10) {
+            HStack(spacing: 10) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(.secondary)
+
+                TextField(lang.tr("ابحث عن مكان أو عنوان", "Search a place or address"),
+                          text: $searchQuery)
+                    .font(.thmanyah(size: 16))
+                    .foregroundStyle(.black)
+                    .focused($searchFocused)
+                    .autocorrectionDisabled()
+                    .submitLabel(.search)
+                    .onChange(of: searchQuery) { _, new in
+                        completer.update(query: new, near: currentRegion())
+                    }
+
+                if !searchQuery.isEmpty {
+                    Button {
+                        searchQuery = ""
+                        completer.clear()
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 16))
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 14)
+            .frame(height: 46)
+            .glassEffect(.regular.tint(.white.opacity(0.55)).interactive(), in: .capsule)
+
+            Button {
+                closeSearch()
+            } label: {
+                Text(lang.tr("إلغاء", "Cancel"))
+                    .font(.thmanyah(size: 14, weight: .heavy))
+                    .foregroundStyle(darkGreen)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var useCurrentLocationRow: some View {
+        Button {
+            requestCurrentLocation()
+            closeSearch()
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "location.fill")
+                    .font(.system(size: 14, weight: .heavy))
+                    .foregroundStyle(.white)
+                    .frame(width: 40, height: 40)
+                    .background(darkGreen, in: Circle())
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(lang.tr("استخدم موقعي الحالي", "Use my current location"))
+                        .font(.thmanyah(size: 15, weight: .heavy))
+                        .foregroundStyle(.black)
+                    Text(lang.tr("نحدد موقعك تلقائياً", "We'll detect your location automatically"))
+                        .font(.thmanyah(size: 12))
+                        .foregroundStyle(.secondary)
+                }
+
+                Spacer(minLength: 0)
+
+                if isLocating {
+                    ProgressView().tint(darkGreen)
+                }
+            }
+            .padding(.vertical, 6)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var suggestionsList: some View {
+        ScrollView(.vertical, showsIndicators: false) {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                if searchQuery.trimmingCharacters(in: .whitespaces).isEmpty {
+                    emptyStateHint(
+                        icon: "magnifyingglass",
+                        title: lang.tr("ابدأ الكتابة للبحث", "Start typing to search"),
+                        message: lang.tr("اكتب اسم منطقة، شارع، أو معلم.",
+                                         "Try a neighbourhood, street, or landmark.")
+                    )
+                } else if completer.results.isEmpty {
+                    emptyStateHint(
+                        icon: "questionmark.circle",
+                        title: lang.tr("لا توجد نتائج", "No results"),
+                        message: lang.tr("جرب صياغة أخرى لكلمة البحث.",
+                                         "Try a different search term.")
+                    )
+                } else {
+                    ForEach(Array(completer.results.enumerated()), id: \.offset) { _, result in
+                        suggestionRow(result)
+                        Divider()
+                            .overlay(Color.black.opacity(0.05))
+                            .padding(.leading, 66)
+                    }
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 24)
+        }
+        .scrollDismissesKeyboard(.interactively)
+    }
+
+    private func suggestionRow(_ completion: MKLocalSearchCompletion) -> some View {
+        Button {
+            selectCompletion(completion)
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "mappin.circle.fill")
+                    .font(.system(size: 18))
+                    .foregroundStyle(darkGreen)
+                    .frame(width: 38, height: 38)
+                    .background(surfaceTint, in: Circle())
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(completion.title)
+                        .font(.thmanyah(size: 14, weight: .heavy))
+                        .foregroundStyle(.black)
+                        .lineLimit(1)
+                    if !completion.subtitle.isEmpty {
+                        Text(completion.subtitle)
+                            .font(.thmanyah(size: 12))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                }
+
+                Spacer(minLength: 0)
+
+                Image(systemName: lang.disclosureChevron)
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.vertical, 12)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func emptyStateHint(icon: String, title: String, message: String) -> some View {
+        VStack(spacing: 10) {
+            Image(systemName: icon)
+                .font(.system(size: 30))
+                .foregroundStyle(.secondary)
+            Text(title)
+                .font(.thmanyah(size: 14, weight: .heavy))
+                .foregroundStyle(.black)
+            Text(message)
+                .font(.thmanyah(size: 12))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 48)
+    }
+
     // MARK: Actions
+
+    private func closeSearch() {
+        searchFocused = false
+        searchQuery = ""
+        completer.clear()
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.85)) {
+            isSearching = false
+        }
+    }
+
+    private func selectCompletion(_ completion: MKLocalSearchCompletion) {
+        resolveTask?.cancel()
+        resolveTask = Task {
+            let request = MKLocalSearch.Request(completion: completion)
+            let search = MKLocalSearch(request: request)
+            do {
+                let response = try await search.start()
+                guard !Task.isCancelled, let item = response.mapItems.first else { return }
+                let coord = item.placemark.coordinate
+                await MainActor.run {
+                    placeTitle = item.name ?? completion.title
+                    let parts: [String?] = [
+                        item.placemark.thoroughfare,
+                        item.placemark.subLocality,
+                        item.placemark.locality
+                    ]
+                    let joined = parts.compactMap { $0 }.joined(separator: ", ")
+                    placeSubtitle = joined.isEmpty ? completion.subtitle : joined
+                    if street.trimmingCharacters(in: .whitespaces).isEmpty,
+                       let road = item.placemark.thoroughfare {
+                        street = road
+                    }
+                    pinnedCoordinate = coord
+                    suppressNextCameraReverse = true
+                    recenter(on: coord, autoReverse: false)
+                    closeSearch()
+                }
+            } catch {
+                // Resolution failed (offline, etc) — stay in search mode.
+            }
+        }
+    }
 
     private func requestCurrentLocation() {
         isLocating = true
         locationManager.requestOnce()
     }
 
-    private func recenter(on coordinate: CLLocationCoordinate2D) {
+    private func recenter(on coordinate: CLLocationCoordinate2D, autoReverse: Bool = true) {
         withAnimation(.easeInOut(duration: 0.35)) {
             camera = .region(MKCoordinateRegion(
                 center: coordinate,
@@ -2160,10 +2590,11 @@ private struct AddAddressScreen: View {
             ))
         }
         pinnedCoordinate = coordinate
-        reverseLookup(coordinate)
+        if autoReverse {
+            reverseLookup(coordinate)
+        }
     }
 
-    /// Async reverse-geocode to populate the address field as the pin moves.
     private func reverseLookup(_ coordinate: CLLocationCoordinate2D) {
         lookupTask?.cancel()
         lookupTask = Task {
@@ -2173,26 +2604,85 @@ private struct AddAddressScreen: View {
                 let placemarks = try await geocoder.reverseGeocodeLocation(location)
                 guard !Task.isCancelled, let place = placemarks.first else { return }
                 await MainActor.run {
-                    addressTitle = place.name ?? place.thoroughfare ?? lang.tr("موقع محدد", "Selected location")
-                    let parts: [String?] = [place.thoroughfare, place.subLocality, place.locality, place.country]
-                    addressSubtitle = parts.compactMap { $0 }.joined(separator: ", ")
+                    placeTitle = place.name ?? place.thoroughfare ?? lang.tr("موقع محدد", "Selected location")
+                    let parts: [String?] = [place.thoroughfare, place.subLocality, place.locality]
+                    placeSubtitle = parts.compactMap { $0 }.joined(separator: ", ")
+                    if street.trimmingCharacters(in: .whitespaces).isEmpty,
+                       let road = place.thoroughfare {
+                        street = road
+                    }
                 }
             } catch {
-                // Network-less or restricted — leave fields as they are.
+                // Offline / restricted — leave fields as they are.
             }
         }
     }
 
+    private func currentRegion() -> MKCoordinateRegion {
+        MKCoordinateRegion(
+            center: pinnedCoordinate,
+            span: MKCoordinateSpan(latitudeDelta: 0.08, longitudeDelta: 0.08)
+        )
+    }
+
     private func save() {
+        let detailParts: [String] = [
+            buildingName.trimmingCharacters(in: .whitespaces),
+            street.trimmingCharacters(in: .whitespaces),
+            floor.trimmingCharacters(in: .whitespaces).isEmpty
+                ? ""
+                : lang.tr("الطابق \(floor)", "Floor \(floor)")
+        ].filter { !$0.isEmpty }
+
+        let combinedSubtitle = detailParts.isEmpty ? placeSubtitle : detailParts.joined(separator: " · ")
+
         let entry = SavedAddressEntry(
             label: label,
-            title: addressTitle.isEmpty ? lang.tr("موقع محدد", "Selected location") : addressTitle,
-            subtitle: addressSubtitle,
+            title: placeTitle.isEmpty ? lang.tr("موقع محدد", "Selected location") : placeTitle,
+            subtitle: combinedSubtitle,
             latitude: pinnedCoordinate.latitude,
             longitude: pinnedCoordinate.longitude
         )
         store.add(entry)
         dismiss()
+    }
+}
+
+// MARK: - Address search completer (MKLocalSearch wrapper)
+
+@Observable
+final class AddressSearchCompleter: NSObject, MKLocalSearchCompleterDelegate {
+    var results: [MKLocalSearchCompletion] = []
+
+    @ObservationIgnored
+    private lazy var completer: MKLocalSearchCompleter = {
+        let c = MKLocalSearchCompleter()
+        c.delegate = self
+        c.resultTypes = [.address, .pointOfInterest]
+        return c
+    }()
+
+    func update(query: String, near region: MKCoordinateRegion?) {
+        if let region { completer.region = region }
+        let trimmed = query.trimmingCharacters(in: .whitespaces)
+        if trimmed.isEmpty {
+            clear()
+        } else {
+            completer.queryFragment = trimmed
+        }
+    }
+
+    func clear() {
+        results = []
+        completer.cancel()
+    }
+
+    func completerDidUpdateResults(_ completer: MKLocalSearchCompleter) {
+        results = completer.results
+    }
+
+    func completer(_ completer: MKLocalSearchCompleter, didFailWithError error: Error) {
+        results = []
     }
 }
 
